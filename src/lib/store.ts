@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import type { AppState, DayLog, Checklist } from './types'
+import type { AppState, DayLog, Checklist, GcalSettings } from './types'
 
 const KEY = 'miritmo:v1'
 
@@ -10,6 +10,16 @@ export const DEFAULT_SNACKS = [
   'Puñado de frutos secos (30 g)',
   'Fruta + queso fresco',
 ]
+
+export const DEFAULT_GCAL: GcalSettings = {
+  clientId: '',
+  targetCalendarId: '',
+  sourceCalendarId: '',
+  kinds: ['entreno', 'comida', 'movimiento'],
+  weeksAhead: 1,
+  keywords: { PRESENCIAL: 'presencial, oficina', VIRTUAL: 'virtual, remoto, home office', LIBRE: 'libre, descanso' },
+  autoSync: true,
+}
 
 export function defaultState(): AppState {
   return {
@@ -29,6 +39,7 @@ export function defaultState(): AppState {
       classDays: [1, 2, 4, 5],
       // Lun … Dom: 4 presenciales, 2 virtuales, 1 libre (ajustable cada semana)
       weekTemplate: ['VIRTUAL', 'PRESENCIAL', 'PRESENCIAL', 'VIRTUAL', 'PRESENCIAL', 'PRESENCIAL', 'LIBRE'],
+      gcal: { ...DEFAULT_GCAL, keywords: { ...DEFAULT_GCAL.keywords } },
     },
     days: {},
     foods: [],
@@ -54,6 +65,11 @@ export function normalize(raw: unknown): AppState {
       ...(r.settings ?? {}),
       apiKeys: { ...(r.settings?.apiKeys ?? {}) },
       models: { ...(r.settings?.models ?? {}) },
+      gcal: {
+        ...d.settings.gcal,
+        ...(r.settings?.gcal ?? {}),
+        keywords: { ...d.settings.gcal.keywords, ...(r.settings?.gcal?.keywords ?? {}) },
+      },
     },
     days: r.days ?? {},
     foods: Array.isArray(r.foods) ? r.foods : [],

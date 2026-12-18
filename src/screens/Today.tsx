@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, GraduationCap, Dumbbell, Salad, Backpack, CupSoda, Footprints, GlassWater, Minus, Plus, Clock, Bed, Briefcase, Utensils, ArrowRight } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, GraduationCap, Dumbbell, Salad, Backpack, CupSoda, Footprints, GlassWater, Minus, Plus, Clock, Bed, Briefcase, Utensils, ArrowRight, CalendarSync, RefreshCw } from 'lucide-react'
 import { useApp, updateDay, emptyDay } from '../lib/store'
 import { todayISO, weekDates, addDays, fromISO, DAY_SHORT, formatLong, formatShort } from '../lib/dates'
 import { dayTypeFor, hasClass, agendaFor, DAY_TYPE_INFO, DAY_CYCLE, type AgendaItem } from '../lib/schedule'
@@ -9,6 +9,7 @@ import type { DayType, Checklist } from '../lib/types'
 import { Card, Check, Segmented, Button, cx } from '../components/ui'
 import { CaloriesSummary } from '../components/CaloriesSummary'
 import { useWeekWorkouts } from './Train'
+import { useGcalStatus, syncNow } from '../services/gcalAuth'
 
 const KIND_ICON: Record<AgendaItem['kind'], React.ReactNode> = {
   clase: <GraduationCap size={16} />, entreno: <Dumbbell size={16} />, comida: <Utensils size={16} />,
@@ -27,7 +28,7 @@ export default function Today() {
   const { next, done } = useWeekWorkouts(selected)
   const workoutToday = s.workouts.some((w) => w.date === selected && w.completed)
 
-  const setType = (t: DayType) => updateDay(selected, (d) => ({ ...d, type: t }))
+  const setType = (t: DayType) => updateDay(selected, (d) => ({ ...d, type: t, typeSource: 'manual' }))
   const toggle = (k: keyof Checklist) => (v: boolean) => updateDay(selected, (d) => ({ ...d, checklist: { ...d.checklist, [k]: v } }))
   const water = (delta: number) => updateDay(selected, (d) => ({ ...d, water: Math.max(0, Math.min(16, d.water + delta)) }))
   const waterL = (day.water * 0.25).toFixed(day.water % 4 === 0 ? 0 : 2).replace(/0$/, '')
@@ -75,14 +76,16 @@ export default function Today() {
             {(counts.PRESENCIAL !== 4 || counts.VIRTUAL !== 2 || counts.LIBRE !== 1) && <span className="text-amber-600 dark:text-amber-400"> (tu patrón habitual es 4 · 2 · 1)</span>}
             <span className="ml-1 inline-flex items-center gap-1"><span className="inline-block h-1.5 w-1.5 rounded-full bg-indigo-400" /> clase</span>
           </p>
+          {day.typeSource === 'calendar' && <p className="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-300"><CalendarSync size={14} /> Tipo de día tomado de tus turnos en Google Calendar. Si lo cambias aquí, tu elección manda.</p>}
+          <GcalStatusLine />
         </div>
       </Card>
 
       <Card title={`Agenda recomendada · ${DAY_TYPE_INFO[type].label}`} icon={<Clock size={16} className="text-sage-600" />}>
         {withClass && <p className="mb-3 flex items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-200"><GraduationCap size={16} /> Hoy tienes clase virtual de 8:00 am a 12:00 pm</p>}
         <ol className="relative space-y-3 border-l-2 border-sage-100 pl-4 dark:border-sage-800">
-          {agendaFor(type, withClass, s.settings.stepsGoal).map((a, i) => (
-            <li key={i} className="relative">
+          {agendaFor(type, withClass, s.settings.stepsGoal).map((a) => (
+            <li key={a.key} className="relative">
               <span className="absolute -left-[27px] top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-sage-600 ring-2 ring-sage-100 dark:bg-sage-900 dark:text-sage-300 dark:ring-sage-800">{KIND_ICON[a.kind]}</span>
               <div className="text-[11px] font-semibold text-sage-600 dark:text-sage-300">{a.time}</div>
               <div className="text-sm font-medium">{a.title}</div>
@@ -135,6 +138,28 @@ export default function Today() {
           <p className="px-1 text-center text-[11px] text-slate-500">Datos del {formatShort(selected)}</p>
         </div>
       </div>
+    </div>
+  )
+}
+
+function GcalStatusLine() {
+  const s = useApp()
+  const st = useGcalStatus()
+  const g = s.settings.gcal
+  if (!g.clientId) return null
+  const connected = !!st.token && st.expiresAt > Date.now()
+  const busy = st.phase === 'sincronizando' || st.phase === 'conectando'
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-xl bg-sage-50 px-3 py-2 text-xs dark:bg-sage-800/50">
+      <span className="flex min-w-0 items-center gap-1.5 text-slate-600 dark:text-slate-300">
+        <CalendarSync size={14} className="shrink-0 text-sage-600" />
+        <span className="truncate">
+          {!connected ? 'Google Calendar: sesión cerrada' : busy ? 'Sincronizando…' : st.phase === 'error' ? st.message : g.lastSync ? `Google Calendar al día · ${new Date(g.lastSync).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}` : 'Google Calendar conectado'}
+        </span>
+      </span>
+      {connected
+        ? <button onClick={() => void syncNow()} disabled={busy || !g.targetCalendarId} className="flex shrink-0 items-center gap-1 font-semibold text-sage-700 disabled:opacity-50 dark:text-sage-200"><RefreshCw size={13} className={busy ? 'animate-spin' : ''} /> Sincronizar</button>
+        : <button onClick={() => navigate('ajustes')} className="shrink-0 font-semibold text-sage-700 dark:text-sage-200">Conectar</button>}
     </div>
   )
 }

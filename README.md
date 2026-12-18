@@ -39,6 +39,24 @@ Se activa una sola vez desde **Settings → Pages → Build and deployment → S
 | **Progreso** | Registro semanal de peso, cintura y cadera; gráfico de tendencia; barras de calorías de los últimos 7 días contra la meta; IMC y metas intermedias 56 → 52 → 48 → 44 kg. |
 | **Ajustes** | Proveedor de IA y API key, meta calórica (automática o manual), perfil, plantilla semanal, fechas de clases, tema claro/oscuro, exportar/importar/reiniciar datos. |
 
+## Google Calendar
+
+En **Ajustes → Google Calendar**, Mi Ritmo se conecta con tu cuenta de Google. No hay servidor de por medio: el inicio de sesión ocurre en tu navegador con Google Identity Services.
+
+- **Escribe** la agenda recomendada en el calendario que elijas, para la semana actual y hasta 3 más. Puedes elegir qué tipos de evento enviar: entrenamientos, comidas y tápers, salida de casa, clases o turno de trabajo. Si cambias un día de PRESENCIAL a VIRTUAL, los eventos se actualizan solos.
+- **Lee tus turnos** (opcional) de un calendario y marca cada día como PRESENCIAL, VIRTUAL o LIBRE según palabras clave en el título del evento. Lo que marques a mano en "Hoy" siempre tiene prioridad.
+- Sólo crea, cambia o borra **sus propios eventos**, que van marcados internamente. Tus demás eventos no se tocan.
+- **Permisos que pide:** `calendar.events` y `calendar.calendarlist.readonly`.
+- **Sesión:** la sesión de Google dura alrededor de una hora. Cuando vence, la app te pide volver a conectar. El token no se incluye en los backups.
+
+**Configuración inicial** (una vez): la guía paso a paso está dentro de la app, en la misma tarjeta.
+1. Crea un proyecto en Google Cloud Console y habilita la **Google Calendar API**.
+2. En **Google Auth Platform**, configura la pantalla de consentimiento: tipo *External*, modo *Testing* y tu Gmail como *test user*.
+3. Crea un cliente OAuth de tipo **Web application**. En *Authorized JavaScript origins* pon `https://nathcas.github.io` (y `http://localhost:5173` si vas a usar el modo desarrollo).
+4. Pega el **Client ID** en la app y toca **Conectar con Google**.
+
+El código está en `src/services/gcal.ts` (lógica y API) y `src/services/gcalAuth.ts` (inicio de sesión y sincronización automática).
+
 ## Escáner con IA
 
 En **Ajustes → Escáner de comida con IA** elige entre:

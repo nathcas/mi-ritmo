@@ -12,6 +12,19 @@ export interface Profile {
   goals: number[] // metas intermedias + final, en kg
 }
 
+export type SyncKind = 'clase' | 'entreno' | 'comida' | 'trabajo' | 'movimiento' | 'descanso'
+
+export interface GcalSettings {
+  clientId: string
+  targetCalendarId: string // calendario donde se escriben los eventos de Mi Ritmo
+  sourceCalendarId: string // calendario de donde se leen los turnos ('' = no leer)
+  kinds: SyncKind[] // qué actividades de la agenda se envían
+  weeksAhead: number // semanas además de la actual
+  keywords: Record<DayType, string> // palabras clave separadas por coma
+  autoSync: boolean
+  lastSync?: string // ISO datetime
+}
+
 export interface Settings {
   theme: Theme
   provider: Provider
@@ -25,6 +38,7 @@ export interface Settings {
   classEnd: string
   classDays: number[] // 0=dom … 6=sáb
   weekTemplate: DayType[] // índice 0=lunes … 6=domingo
+  gcal: GcalSettings
 }
 
 export interface Checklist {
@@ -37,6 +51,7 @@ export interface Checklist {
 
 export interface DayLog {
   type?: DayType // si no existe, se usa la plantilla semanal
+  typeSource?: 'manual' | 'calendar' // quién fijó el tipo (lo manual tiene prioridad)
   checklist: Checklist
   water: number // vasos
 }

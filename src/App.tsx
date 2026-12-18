@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { House, Dumbbell, Utensils, ChartLine, Settings as SettingsIcon } from 'lucide-react'
 import { useTab, navigate, type Tab } from './lib/nav'
 import { cx } from './components/ui'
+import { useAutoSync } from './services/gcalAuth'
 import Today from './screens/Today'
 import Train from './screens/Train'
 import Meals from './screens/Meals'
@@ -18,6 +19,7 @@ const NAV: { tab: Tab; label: string; icon: typeof House }[] = [
 
 export default function App() {
   const tab = useTab()
+  useAutoSync()
   const Screen = { hoy: Today, entrenar: Train, comidas: Meals, progreso: Progress, ajustes: Settings }[tab]
   return (
     <div className="min-h-screen md:flex">

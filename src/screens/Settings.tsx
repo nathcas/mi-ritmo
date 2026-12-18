@@ -7,6 +7,7 @@ import { DAY_CYCLE, DAY_TYPE_INFO } from '../lib/schedule'
 import { DEFAULT_MODELS, PROVIDER_LABELS } from '../services/vision'
 import type { Provider, Settings as S, Profile, Theme, DayType } from '../lib/types'
 import { Card, Button, Segmented, cx } from '../components/ui'
+import { GoogleCalendarCard } from '../components/GoogleCalendarCard'
 
 const setSettings = (p: Partial<S>) => setState((s) => ({ ...s, settings: { ...s.settings, ...p } }))
 const setProfile = (p: Partial<Profile>) => setState((s) => ({ ...s, profile: { ...s.profile, ...p } }))
@@ -82,6 +83,8 @@ export default function Settings() {
             </div>
           )}
         </Card>
+
+        <GoogleCalendarCard />
 
         <Card title="Meta calórica diaria" icon={<Flame size={16} className="text-sage-600" />}>
           <Segmented value={st.kcalGoalMode} onChange={(v) => setSettings({ kcalGoalMode: v })} options={[{ value: 'auto', label: 'Automática' }, { value: 'manual', label: 'Manual' }]} />
