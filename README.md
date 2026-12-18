@@ -19,6 +19,16 @@ La instalación de una PWA exige **HTTPS**. Sube la carpeta `dist/` a un hosting
 - **Android (Chrome):** menú ⋮ → *Instalar aplicación*.
 - **iPhone (Safari):** botón Compartir → *Agregar a pantalla de inicio*.
 
+## Publicar en GitHub Pages
+
+El workflow `.github/workflows/deploy.yml` prueba, compila y publica la app en cada push a `main`. La URL queda así: `https://<usuario>.github.io/mi-ritmo/`.
+
+Se activa una sola vez desde **Settings → Pages → Build and deployment → Source: GitHub Actions**. Después, en **Actions**, vuelve a ejecutar *Publicar en GitHub Pages*.
+
+- En una cuenta gratuita, GitHub Pages sólo funciona con repositorios **públicos**. Para usarlo con un repositorio privado hace falta GitHub Pro.
+- El sitio publicado es accesible para cualquiera que tenga la URL, aunque el repositorio sea privado. Tus datos no se publican: viven en tu navegador.
+- Para compilar localmente con la subruta usa `BASE_PATH=/mi-ritmo/ npm run build`.
+
 ## Pantallas
 
 | Pestaña | Qué hace |
