@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-sage-50: #f4f7f5;
+  --color-sage-100: #e6efe9;
+  --color-sage-200: #cfe0d6;
+  --color-sage-300: #a9c7b6;
+  --color-sage-400: #7ca792;
+  --color-sage-500: #5b8c76;
+  --color-sage-600: #4d7c6b;
+  --color-sage-700: #3c6255;
+  --color-sage-800: #2f4c43;
+  --color-sage-900: #22362f;
+  --color-sage-950: #131f1b;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  @apply bg-sage-50 text-slate-800 antialiased dark:bg-sage-950 dark:text-slate-100;
+  -webkit-tap-highlight-color: transparent;
+}
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
+input, select, textarea { font-size: 16px; } /* evita zoom en iOS */
+.field {
+  @apply w-full rounded-xl border border-sage-200 bg-white px-3 py-2 text-slate-800 outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-200 dark:border-sage-800 dark:bg-sage-900 dark:text-slate-100 dark:focus:ring-sage-700;
+}
+.label { @apply mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400; }

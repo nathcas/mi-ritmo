@@ -1,1 +1,56 @@
-# mi-ritmo
+# Mi Ritmo 🌿
+
+PWA personal de hábitos, entrenamiento en casa, comidas y calorías. Funciona en el celular (instalable en Android/iOS), en escritorio y sin conexión. Todos los datos se guardan en el dispositivo (localStorage), con backup en JSON.
+
+## Uso rápido
+
+```bash
+npm install
+npm run dev        # desarrollo en http://localhost:5173
+npm run build      # build de producción en dist/
+npm run preview    # sirve dist/ (con service worker)
+npm test           # pruebas unitarias (vitest)
+```
+
+## Instalar en el celular
+
+La instalación de una PWA exige **HTTPS**. Sube la carpeta `dist/` a un hosting estático gratuito (Netlify, Vercel, Cloudflare Pages o GitHub Pages) y abre la URL en el celular:
+
+- **Android (Chrome):** menú ⋮ → *Instalar aplicación*.
+- **iPhone (Safari):** botón Compartir → *Agregar a pantalla de inicio*.
+
+## Pantallas
+
+| Pestaña | Qué hace |
+|---|---|
+| **Hoy** | Semana con días `PRESENCIAL` / `VIRTUAL` / `LIBRE` (plantilla 4·2·1 editable), detección de clases (lun, mar, jue, vie del 4 ene al 13 feb), agenda recomendada según el tipo de día, checklist, agua por vasos y anillo de calorías. |
+| **Entrenar** | Rutinas A, B y C sin días fijos (meta 3/semana), calentamiento, registro de reps y peso por serie con "Última vez" para progresar, temporizador de descanso de 45/60/90 s con sonido y vibración. |
+| **Comidas** | Foto (cámara o galería) → estimación por IA en JSON (plato, alimentos, kcal y macros) editable antes de guardar (porción 0.5x–2x, editar o agregar/quitar alimentos). Registro manual rápido, historial por momento del día, regla del plato y lista editable de snacks/tápers. |
+| **Progreso** | Registro semanal de peso, cintura y cadera; gráfico de tendencia; barras de calorías de los últimos 7 días contra la meta; IMC y metas intermedias 56 → 52 → 48 → 44 kg. |
+| **Ajustes** | Proveedor de IA y API key, meta calórica (automática o manual), perfil, plantilla semanal, fechas de clases, tema claro/oscuro, exportar/importar/reiniciar datos. |
+
+## Escáner con IA
+
+En **Ajustes → Escáner de comida con IA** elige entre:
+
+- **Modo demo**: resultados simulados para probar la interfaz sin coste.
+- **Anthropic Claude**, **OpenAI** o **Google Gemini**: pega tu API key. Se guarda sólo en este dispositivo y se envía directamente al proveedor desde el navegador. No se incluye en los backups exportados.
+
+Todo el código del proveedor está en `src/services/vision.ts` (prompt, llamadas, validación del JSON). Puedes cambiar el modelo en Ajustes.
+
+> Al ser una app personal, la key vive en el navegador. No publiques una versión con tu key guardada dentro, ni la compartas con otras personas.
+
+## Meta calórica automática
+
+Mifflin-St Jeor (mujer) × factor de actividad − ~400 kcal (déficit moderado ≈ 0.4–0.5 kg/semana), con un mínimo de 1200 kcal. Se recalcula con el último peso registrado. Edad y actividad se ajustan en Ajustes. Es una referencia, no una indicación médica.
+
+## Estructura
+
+```
+src/
+  lib/          tipos, fechas, store (localStorage), horario, salud, rutinas
+  services/     vision.ts (IA desacoplada)
+  components/   UI, resumen de calorías, editor de comidas, temporizador
+  screens/      Hoy, Entrenar, Comidas, Progreso, Ajustes
+public/         íconos PWA (regenerables con `npm run icons`)
+```
